@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missed-Call Leak Calculator — Workwell Ops</title>
+<meta name="description" content="Estimate what missed calls may be costing your HVAC, plumbing or roofing business, using your own numbers. No signup. No tracking.">
+<style>
+  :root{
+    --ink:#1E2A32; --muted:#4A5A63; --paper:#F7F5F0; --card:#ffffff;
+    --line:#D8DEDD; --accent:#20506B; --accent-dark:#183C50; --accent-ink:#ffffff;
+    --warn:#7A5510; --warn-bg:#FBF3DF; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:16px;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:1.05rem}
+  .brand span{color:var(--accent)}
+  nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:.95rem}
+  nav a:hover{color:var(--ink);text-decoration:underline}
+  .hero{padding:52px 0 28px}
+  .kicker{font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+  h1{font-size:clamp(2rem,4.6vw,3rem);line-height:1.12;margin:0 0 14px;max-width:22ch}
+  .lede{font-size:1.12rem;color:var(--muted);max-width:58ch;margin:0 0 18px}
+  .micro{color:var(--muted);font-size:.92rem}
+  section{padding:30px 0}
+  h2{font-size:1.5rem;line-height:1.25;margin:0 0 8px}
+  .sub{color:var(--muted);margin:0 0 20px;max-width:62ch}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  label{display:block;font-weight:650;margin:16px 0 6px}
+  label:first-of-type{margin-top:0}
+  .hint{font-weight:400;color:var(--muted);font-size:.88rem;display:block;margin-top:2px}
+  select,input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .row{display:grid;grid-template-columns:1fr 110px;gap:12px;align-items:center}
+  .assumed{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    background:var(--warn-bg);color:var(--warn);border:1px solid #E7CF9C;border-radius:999px;padding:2px 8px;vertical-align:2px;margin-left:6px}
+  .result-main{background:var(--accent);color:#fff;border-radius:var(--radius);padding:22px}
+  .result-main .lab{font-size:.88rem;opacity:.88;margin:0}
+  .result-main .big{font-size:clamp(1.9rem,4vw,2.6rem);font-weight:800;line-height:1.1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+  .result-main .per{opacity:.88;font-size:.92rem;margin:0}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .stat .v{font-size:1.3rem;font-weight:800;font-variant-numeric:tabular-nums}
+  .stat .k{color:var(--muted);font-size:.88rem;margin:2px 0 0}
+  table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.96rem}
+  th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+  td:last-child,th:last-child{text-align:right;font-weight:700}
+  .note{background:var(--warn-bg);border:1px solid #E7CF9C;border-radius:12px;padding:14px 16px;font-size:.94rem}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:860px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .step .n{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;align-items:center;justify-content:center;font-weight:800;margin-bottom:10px}
+  .step h3{margin:0 0 6px;font-size:1.05rem}
+  .step p{margin:0;color:var(--muted)}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+  summary{font-weight:700;cursor:pointer;padding:4px 0}
+  details p{color:var(--muted);margin:8px 0 2px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+  .btn{display:inline-block;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:750;padding:12px 20px;border-radius:12px;border:1px solid var(--accent);min-height:44px}
+  .btn:hover{background:var(--accent-dark)}
+  .btn.secondary{background:transparent;color:var(--accent)}
+  .btn.secondary:hover{background:#e9eff2}
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:.9rem}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">Workwell <span>Ops</span></div>
+    <nav aria-label="Page">
+      <a href="#calculator">Calculator</a>
+      <a href="#how">How the pilot works</a>
+      <a href="#faq">Questions</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <p class="kicker">For HVAC, plumbing, and roofing businesses in the US</p>
+    <h1>When you miss a call, the caller gets a text back.</h1>
+    <p class="lede">Workwell Ops sets up missed-call text-back, after-hours answering, and booking into your calendar. Put in your own numbers below — the estimate is only arithmetic on what you type.</p>
+    <p><a class="btn" href="#calculator">Estimate my missed calls</a></p>
+    <p class="micro">No email needed. No figures are promised. Workwell Ops has no clients or testimonials yet — <strong>observed 2026-12-10</strong>. This page offers a pilot to test, not a result to rely on.</p>
+  </div>
+
+  <section id="calculator" aria-labelledby="calc-h">
+    <h2 id="calc-h">Put in your own numbers</h2>
+    <p class="sub">Defaults are <strong>assumed</strong> starting points — change every field to match your shop. The tool cannot know your real missed-call rate; only your phone logs can show that.</p>
+    <div class="grid">
+      <form class="card" id="calc-form" aria-label="Missed call calculator inputs">
+        <label for="trade">Trade
+          <span class="hint">Pick a starting point, then adjust every number below.</span>
+        </label>
+        <select id="trade">
+          <option value="hvac" selected>HVAC</option>
+          <option value="plumbing">Plumbing</option>
+          <option value="roofing">Roofing</option>
+          <option value="custom">Custom — my own numbers</option>
+        </select>
+
+        <label for="calls">Calls per week <span class="assumed">Assumed default</span>
+          <span class="hint">Total inbound calls in a typical week, including after hours.</span>
+        </label>
+        <div class="row">
+          <input type="range" id="calls-range" min="5" max="300" step="1" value="100" aria-label="Calls per week slider">
+          <input type="number" id="calls" min="0" max="1000" step="1" value="100">
+        </div>
+
+        <label for="ahshare">Share of calls arriving after hours (%) <span class="assumed">Assumed default</span></label>
+        <div class="row">
+          <input type="range" id="ahshare-range" min="0" max="80" step="1" value="25" aria-label="After hours share slider">
+          <input type="number" id="ahshare" min="0" max="100" step="1" value="25">
+        </div>
+
+        <label for="missedin">Missed in-hours (%) <span class="assumed">Assumed default</span>
+          <span class="hint">Share of business-hours calls nobody answers (busy, on a job, driving).</span>
+        </label>
+        <div class="row">
+          <input type="range" id="missedin-range" min="0" max="80" step="1" value="20" aria-label="Missed in hours slider">
+          <input type="number" id="missedin" min="0" max="100" step="1" value="20">
+        </div>
+
+        <label for="missedah">Missed after hours (%) <span class="assumed">Assumed default</span>
+          <span class="hint">Share of after-hours calls nobody answers.</span>
+        </label>
+        <div class="row">
+          <input type="range" id="missedah-range" min="0" max="100" step="1" value="65" aria-label="Missed after hours slider">
+          <input type="number" id="missedah" min="0" max="100" step="1" value="65">
+        </div>
+
+        <label for="ticket">Average job value ($) <span class="assumed">Assumed default</span>
+          <span class="hint">What one won job is worth to you. Use your own average.</span>
+        </label>
+        <input type="number" id="ticket" min="0" max="100000" step="10" value="400">
+
+        <label for="close">Close rate (%) <span class="assumed">Assumed default</span>
+          <span class="hint">Of missed-call opportunities, the share you think could become booked jobs. Try a low figure first if you prefer.</span>
+        </label>
+        <div class="row">
+          <input type="range" id="close-range" min="0" max="100" step="1" value="40" aria-label="Close rate slider">
+          <input type="number" id="close" min="0" max="100" step="1" value="40">
+        </div>
+      </form>
+
+      <div>
+        <div class="result-main" aria-live="polite">
+          <p class="lab">Estimated revenue sitting in missed calls</p>
+          <p class="big" id="out-revenue">$0</p>
+          <p class="per">per month, if your close-rate assumption held</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="v" id="out-missed">0</div><p class="k">missed calls / month</p></div>
+          <div class="stat"><div class="v" id="out-jobs">0</div><p class="k">jobs lost / month (est.)</p></div>
+          <div class="stat"><div class="v" id="out-afterhours">0</div><p class="k">of those missed after hours</p></div>
+          <div class="stat"><div class="v" id="out-week">0</div><p class="k">missed calls / week</p></div>
+        </div>
+        <table aria-label="Recapture scenarios">
+          <tr><th scope="col">If you recovered…</th><th scope="col">Jobs / mo</th><th scope="col">Revenue / mo</th></tr>
+          <tr><td>30% of lost jobs</td><td id="out-r30j">0</td><td id="out-r30">$0</td></tr>
+          <tr><td>50% of lost jobs</td><td id="out-r50j">0</td><td id="out-r50">$0</td></tr>
+          <tr><td>70% of lost jobs</td><td id="out-r70j">0</td><td id="out-r70">$0</td></tr>
+        </table>
+        <p class="note" style="margin-top:16px" aria-live="polite">This is an estimate from your numbers, not a promise of calls, bookings, revenue, or replies. It only shows the arithmetic from the numbers you entered above. Your own records from a pilot are the only way to judge whether this is useful for your shop.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-h">
+    <h2 id="how-h">How the pilot works</h2>
+    <p class="sub">A small, testable setup. If it's useful in 30 days, continue. If not, stop.</p>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><h3>Talk it through (15 minutes)</h3><p>We look at how missed calls and after-hours calls reach you now, and whether a text-back pilot fits. No obligation.</p></div>
+      <div class="step"><span class="n">2</span><h3>Set it up and test it</h3><p>We connect missed-call text-back, after-hours answering, and booking into your calendar, then test the flow with you before it goes live.</p></div>
+      <div class="step"><span class="n">3</span><h3>Run the pilot, check your own numbers</h3><p>You see the calls and texts that come through the pilot and judge from your own records whether it is useful. Terms are confirmed in writing before anything is signed.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="inc-h">
+    <h2 id="inc-h">What the pilot includes</h2>
+    <div class="steps">
+      <div class="step"><h3>Missed-call text-back</h3><p>When a call is missed, the caller is sent a text back automatically. Wording is agreed with you before the pilot starts.</p></div>
+      <div class="step"><h3>After-hours answering</h3><p>Calls that come in after hours are answered by AI and handled in the flow agreed for the pilot. You are told how they were handled.</p></div>
+      <div class="step"><h3>Booking into your calendar</h3><p>Where a booking is made, it goes into your calendar. Which calendar or job system is confirmed with you first.</p></div>
+    </div>
+    <p class="micro">This is not a guarantee of calls, bookings, revenue, or replies. It is a test of whether this flow is useful for your shop.</p>
+  </section>
+
+  <section id="pilot" aria-labelledby="pilot-h">
+    <h2 id="pilot-h">Pilot price</h2>
+    <div class="card">
+      <p><strong>Setup: $1,200 — assumed</strong><br><strong>Monthly: $400/month — assumed</strong></p>
+      <p class="sub" style="margin-bottom:8px">Included minutes capped at about 500 — <strong>assumed</strong>. Overage passed through — <strong>assumed</strong>. These prices are draft figures being tested and may change. The final price for your shop is confirmed in writing before any agreement.</p>
+      <blockquote style="margin:12px 0;border-left:3px solid var(--accent);padding-left:12px;color:var(--muted)">Contracts and payments for Workwell Ops are handled by Avdhesh Mishra, who is authorized to sign agreements for this business. Questions about your agreement can be sent to workwellops.business@gmail.com.</blockquote>
+      <p class="micro"><strong>Draft only:</strong> no booking is live on this page yet. The button below is a placeholder until the owner supplies and approves a real booking link.</p>
+      <div class="cta"><a class="btn" href="#" onclick="return false" aria-disabled="true">Book a 15-min pilot walkthrough (draft)</a></div>
+      <p class="micro">Contracts and payments for Workwell Ops are handled by Avdhesh Mishra, who is authorized to sign agreements for this business. Questions about your agreement can be sent to workwellops.business@gmail.com.</p>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Questions</h2>
+    <details><summary>Is this guaranteed to bring in more work?</summary><p>No. Nothing here is promised — not calls, bookings, revenue, or replies. The calculator only does arithmetic on numbers you enter. The pilot is a way to test the flow and judge it from your own records.</p></details>
+    <details><summary>Who is this for?</summary><p>US home-service businesses — HVAC, plumbing, and roofing — that miss calls or respond slowly after hours. If you rarely miss a call, the calculator will show that from your own numbers.</p></details>
+    <details><summary>What does it actually do?</summary><p>Three things: it texts back missed calls, it answers after-hours calls with AI, and it can book into your calendar. The exact wording and flow are agreed with you before the pilot starts.</p></details>
+    <details><summary>What does the pilot cost, and who handles the paperwork?</summary><p>Draft figures are $1,200 setup and $400/month — both <strong>assumed</strong> and to be confirmed in writing before any agreement. Contracts and payments for Workwell Ops are handled by Avdhesh Mishra, who is authorized to sign agreements for this business. Questions about your agreement can be sent to workwellops.business@gmail.com.</p></details>
+    <details><summary>Do you have results or references I can check?</summary><p>Not yet. Workwell Ops has no clients and no testimonials so far — <strong>observed 2026-12-10</strong> (0 clients, 0 revenue). That is why this is offered as a pilot to test, not as a proven result.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Workwell Ops</strong> · Missed-call text-back · After-hours answering · Booking into your calendar</p>
+    <p>Draft page — prices are assumed and figures are estimates from your own numbers, not promises. This page runs no analytics and stores nothing. Owner: Shivam Mishra.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var WEEKS_PER_MONTH = 52/12;
+  var presets = {
+    hvac:     {calls:100, ahshare:25, missedin:20, missedah:65, ticket:400,  close:40},
+    plumbing: {calls:80,  ahshare:30, missedin:20, missedah:65, ticket:450,  close:45},
+    roofing:  {calls:50,  ahshare:20, missedin:15, missedah:55, ticket:4000, close:20},
+    custom:   null
+  };
+  var $ = function(id){ return document.getElementById(id); };
+  var fmtUSD = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+  var fmtNum = new Intl.NumberFormat("en-US",{maximumFractionDigits:0});
+
+  function calc(v){
+    var totalMo = v.calls * WEEKS_PER_MONTH;
+    var ahMo = totalMo * (v.ahshare/100);
+    var inMo = totalMo - ahMo;
+    var missedIn = inMo * (v.missedin/100);
+    var missedAh = ahMo * (v.missedah/100);
+    var missedMo = missedIn + missedAh;
+    var jobsLost = missedMo * (v.close/100);
+    var revenue = jobsLost * v.ticket;
+    return {
+      missedMo: missedMo,
+      missedWeek: missedMo / WEEKS_PER_MONTH,
+      afterHoursMo: missedAh,
+      jobsLost: jobsLost,
+      revenue: revenue,
+      r30j: jobsLost*0.30, r50j: jobsLost*0.50, r70j: jobsLost*0.70,
+      r30: revenue*0.30, r50: revenue*0.50, r70: revenue*0.70
+    };
+  }
+  window.__workwellCalc = calc;
+
+  function num(id){ var n = parseFloat($(id).value); return isFinite(n) && n>0 ? n : 0; }
+  function render(){
+    var v = {calls:num("calls"), ahshare:num("ahshare"), missedin:num("missedin"), missedah:num("missedah"), ticket:num("ticket"), close:num("close")};
+    var r = calc(v);
+    $("out-revenue").textContent = fmtUSD.format(r.revenue);
+    $("out-missed").textContent = fmtNum.format(r.missedMo);
+    $("out-jobs").textContent = fmtNum.format(r.jobsLost);
+    $("out-afterhours").textContent = fmtNum.format(r.afterHoursMo);
+    $("out-week").textContent = fmtNum.format(r.missedWeek);
+    $("out-r30j").textContent = fmtNum.format(r.r30j);
+    $("out-r50j").textContent = fmtNum.format(r.r50j);
+    $("out-r70j").textContent = fmtNum.format(r.r70j);
+    $("out-r30").textContent = fmtUSD.format(r.r30);
+    $("out-r50").textContent = fmtUSD.format(r.r50);
+    $("out-r70").textContent = fmtUSD.format(r.r70);
+  }
+  function bind(rangeId, numId){
+    var range=$(rangeId), box=$(numId);
+    range.addEventListener("input", function(){ box.value = range.value; render(); });
+    box.addEventListener("input", function(){ range.value = box.value; render(); });
+  }
+  bind("calls-range","calls"); bind("ahshare-range","ahshare");
+  bind("missedin-range","missedin"); bind("missedah-range","missedah"); bind("close-range","close");
+  $("ticket").addEventListener("input", render);
+  $("trade").addEventListener("change", function(){
+    var p = presets[this.value];
+    if(!p) return;
+    $("calls").value=p.calls; $("calls-range").value=p.calls;
+    $("ahshare").value=p.ahshare; $("ahshare-range").value=p.ahshare;
+    $("missedin").value=p.missedin; $("missedin-range").value=p.missedin;
+    $("missedah").value=p.missedah; $("missedah-range").value=p.missedah;
+    $("ticket").value=p.ticket;
+    $("close").value=p.close; $("close-range").value=p.close;
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
